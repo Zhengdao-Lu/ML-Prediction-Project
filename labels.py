@@ -1,4 +1,4 @@
-"""Show plain names beside the carrier and airport codes in the training data."""
+
 AIRLINES = {
     "9E": "Endeavor Air", "AA": "American Airlines", "AS": "Alaska Airlines",
     "B6": "JetBlue", "DL": "Delta", "F9": "Frontier", "G4": "Allegiant",
