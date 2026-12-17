@@ -1,4 +1,3 @@
-"""Compare scheduled domestic flights leaving Boston Logan."""
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -38,7 +37,6 @@ def predict(rows):
     model = saved["model"]
     x = pd.DataFrame(rows, columns=model.feature_names_in_)
     risk = model.predict_proba(x)[:, 1]
-    # Approximate 95% interval on the log-odds scale, grouped by training week.
     design = np.column_stack([np.ones(len(x)), model[0].transform(x).toarray()])
     variance = ((design @ saved["covariance"]) * design).sum(axis=1)
     margin = 1.96 * np.sqrt(np.maximum(variance, 0))
@@ -67,7 +65,6 @@ letters = "AB" if len(route) > 1 else "A"
 cards = st.columns(len(letters), border=True)
 rows, counts = [], []
 for letter, card in zip(letters, cards):
-    # When the busiest airline has one departure time, start B on the next carrier.
     another = letter == "B" and (route.Airline == carriers[0]).sum() == 1
     airline = card.selectbox(
         f"Flight {letter} · Airline", carriers, index=int(another),
@@ -97,7 +94,6 @@ if len(rows) == 1:
 elif rows[0] == rows[1]:
     st.caption("Same flight details. Change one airline or departure time.")
 
-# Plot each estimate and its interval on the same percentage scale.
 data = pd.DataFrame({"Flight": [f"Flight {k}" for k in letters], "Risk": risk, "Low": low, "High": high})
 base = alt.Chart(data).encode(
     y=alt.Y("Flight:N", title=None, axis=alt.Axis(labelFontSize=14, labelPadding=10)),
