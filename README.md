@@ -41,7 +41,7 @@ https://zhengdao-lu-ml-prediction-project-app-pz44jp.streamlit.app/
 
 ## Video
 
-[Watch the 3-minute brief]（https://youtu.be/qhEhXBj5_8w）
+[Watch the 3-minute brief](https://youtu.be/qhEhXBj5_8w）
 
 ## Q&A
 
