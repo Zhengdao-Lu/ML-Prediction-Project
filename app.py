@@ -25,7 +25,7 @@ h1 {letter-spacing: -.03em; font-size: clamp(1.6rem, 4vw, 2.2rem) !important}
 
 
 @st.cache_resource
-def load_model():
+def load_model_and_interval():
     return joblib.load(Path(__file__).with_name("model.pkl"))
 
 
@@ -38,15 +38,17 @@ def predict(rows):
     model = saved["model"]
     x = pd.DataFrame(rows, columns=model.feature_names_in_)
     risk = model.predict_proba(x)[:, 1]
-    # The notebook saved one set of coefficients for each resample of training weeks.
-    encoded = model.named_steps["onehotencoder"].transform(x)
-    log_odds = encoded @ saved["coefficients"].T + saved["intercepts"]
-    draws = 1 / (1 + np.exp(-log_odds))
-    low, high = np.quantile(draws, [0.025, 0.975], axis=1)
+    # Approximate 95% interval on the log-odds scale, grouped by training week.
+    design = np.column_stack([np.ones(len(x)), model[0].transform(x).toarray()])
+    variance = ((design @ saved["covariance"]) * design).sum(axis=1)
+    margin = 1.96 * np.sqrt(np.maximum(variance, 0))
+    log_odds = model.decision_function(x)
+    low = 1 / (1 + np.exp(-(log_odds - margin)))
+    high = 1 / (1 + np.exp(-(log_odds + margin)))
     return risk, low, high
 
 
-saved = load_model()
+saved = load_model_and_interval()
 options = saved["flight_options"]
 st.title("Compare flights from Boston Logan")
 st.write("Choose two flights to compare the risk of cancellation or a departure delay of 30+ minutes.")
@@ -86,7 +88,7 @@ risk, low, high = predict(rows)
 for i, card in enumerate(cards):
     with card.container(key=f"risk_{letters[i]}"):
         st.html(f'<div class="risk"><strong>{risk[i]:.1%}</strong>'
-                f'<span>95% range &nbsp;{low[i]:.1%} – {high[i]:.1%}</span></div>')
+                f'<span>Approx. 95% CI &nbsp;{low[i]:.1%} – {high[i]:.1%}</span></div>')
         if counts[i] < 30:
             st.caption("Limited data · Fewer than 30 matching flights.")
 
@@ -111,4 +113,4 @@ dot = base.mark_circle(size=200, opacity=1, stroke="white", strokeWidth=2).encod
     x=alt.X("Risk:Q", scale=scale, axis=axis))
 chart = (interval + dot).properties(height=52 * len(rows) + 25).configure_view(stroke=None)
 st.altair_chart(chart, width="stretch")
-st.caption("Dot = estimated risk · Line = middle 95% of estimates from 200 samples of past weeks · No live flight data")
+st.caption("Dot = risk estimate · Line = approximate 95% confidence interval based on weekly variation · No live flight data")
