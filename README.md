@@ -11,8 +11,7 @@ This project focuses on predicting flight disruptions. The results do not establ
 
 The data comes from the U.S. Bureau of Transportation Statistics (BTS) and includes scheduled domestic flights departing from Boston Logan International Airport.
 
-- [2022–2024 Boston Departures (CSV)](https://raw.githubusercontent.com/Zhengdao-Lu/ML-Prediction-Project/main/bos_departures_2022_2024.csv) — 420,483 flights
-- [2025 Boston Departures (CSV)](https://raw.githubusercontent.com/Zhengdao-Lu/ML-Prediction-Project/main/bos_departures_2025.csv) — 142,859 flights
+-https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ
 
 ## Models
 
