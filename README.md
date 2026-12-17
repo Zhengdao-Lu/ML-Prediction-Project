@@ -43,8 +43,3 @@ https://zhengdao-lu-ml-prediction-project-app-pz44jp.streamlit.app/
 ## Video
 
 Video coming soon.
-
-
----
-
-Zhengdao Lu | ECON 3916 Final Project | Northeastern University
