@@ -43,7 +43,7 @@ def predict(rows):
     log_odds = model.decision_function(x)
     low = 1 / (1 + np.exp(-(log_odds - margin)))
     high = 1 / (1 + np.exp(-(log_odds + margin)))
-    return risk, low, high
+    return risk, low, high, design
 
 
 saved = load_model_and_interval()
@@ -81,18 +81,13 @@ for letter, card in zip(letters, cards):
     rows.append([airline, dest, hour, day.month, day.weekday()])
     counts.append(int(service.loc[hour]))
 
-risk, low, high = predict(rows)
+risk, low, high, design = predict(rows)
 for i, card in enumerate(cards):
     with card.container(key=f"risk_{letters[i]}"):
         st.html(f'<div class="risk"><strong>{risk[i]:.1%}</strong>'
                 f'<span>Approx. 95% CI &nbsp;{low[i]:.1%} – {high[i]:.1%}</span></div>')
         if counts[i] < 30:
             st.caption("Limited data · Fewer than 30 matching flights.")
-
-if len(rows) == 1:
-    st.caption("Only one option here. Choose another destination to compare flights.")
-elif rows[0] == rows[1]:
-    st.caption("Same flight details. Change one airline or departure time.")
 
 data = pd.DataFrame({"Flight": [f"Flight {k}" for k in letters], "Risk": risk, "Low": low, "High": high})
 base = alt.Chart(data).encode(
@@ -109,4 +104,27 @@ dot = base.mark_circle(size=200, opacity=1, stroke="white", strokeWidth=2).encod
     x=alt.X("Risk:Q", scale=scale, axis=axis))
 chart = (interval + dot).properties(height=52 * len(rows) + 25).configure_view(stroke=None)
 st.altair_chart(chart, width="stretch")
-st.caption("Dot = risk estimate · Line = approximate 95% confidence interval based on weekly variation · No live flight data")
+st.caption("Dots show estimated risk. Lines show approximate 95% confidence intervals based on past flights. No live data.")
+
+st.subheader("Recommendation")
+if len(rows) == 1:
+    st.write("Only one option here. Choose another destination to compare flights.")
+elif rows[0] == rows[1]:
+    st.write("Same flight details. Change one airline or departure time.")
+elif min(counts) < 30:
+    st.write("Too few similar flights to recommend one option. Choose by fare and schedule.")
+else:
+    a, b = np.argsort(risk)
+    gap = 100 * (risk[b] - risk[a])
+    slopes = (risk * (1 - risk))[:, None] * design
+    difference = slopes[b] - slopes[a]
+    margin = 1.96 * 100 * np.sqrt(max(0, difference @ saved["covariance"] @ difference))
+
+    if round(gap - margin, 1) > 0:
+        st.write(
+            f"If both flights work for you and fares are similar, choose **Flight {letters[a]}**. "
+            f"Its estimated disruption risk is **{gap:.1f} percentage points lower** "
+            f"(approx. 95% CI: {gap - margin:.1f} to {gap + margin:.1f} points)."
+        )
+    else:
+        st.write("There’s no clear difference in disruption risk. Choose by fare and schedule.")
