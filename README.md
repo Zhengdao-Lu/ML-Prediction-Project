@@ -42,4 +42,4 @@ https://zhengdao-lu-ml-prediction-project-app-pz44jp.streamlit.app/
 
 ## Video
 
-Video coming soon.
+(https://youtu.be/qhEhXBj5_8w)
