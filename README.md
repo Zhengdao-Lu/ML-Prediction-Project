@@ -11,7 +11,7 @@ This project focuses on predicting flight disruptions. The results do not establ
 
 The data comes from the U.S. Bureau of Transportation Statistics (BTS) and includes scheduled domestic flights departing from Boston Logan International Airport.
 
--https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ
+https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ
 
 ## Models
 
